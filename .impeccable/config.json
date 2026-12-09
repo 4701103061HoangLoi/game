@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "game-1/index.html"
+        ],
+        "createdAt": "2026-12-09T12:09:22.131Z",
+        "reason": "Agent verified: index.html loads src/main.ts which imports src/style.css; h1 is 29–51px and intro body is 10–12px across breakpoints, confirmed in desktop and mobile browser screenshots. Static HTML scanner reports all headings as 16px because it does not follow the TypeScript CSS import."
+      }
+    ]
+  }
+}
