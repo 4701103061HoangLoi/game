@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0c18" />
+    <meta name="description" content="Thử thách 60 giây với cử chỉ tay và biểu cảm mặt. AI chạy trên thiết bị, không lưu hình ảnh." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Gesture Quest — Ra dấu. Bắt nhịp.</title>
+  </head>
+  <body>
+    <header class="header"><a class="brand" href="./" aria-label="Gesture Quest — trang chính"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m5 10 7-5 5 5-5 6-7-6Zm10 12 7-6 5 6-5 5-7-5Z" stroke="currentColor" stroke-width="2"/><path d="m21 4 1 5m4-2-4 2" stroke="currentColor" stroke-width="1.5"/></svg>GESTURE<span>QUEST</span></a><span class="header-note">MỘT CAMERA. 12 ĐỘNG TÁC. HẾT MÌNH TRONG 60 GIÂY.</span><span class="game-tag">GAME 2 <span>/</span> HAND + FACE</span></header>
+    <main>
+      <div class="intro"><div><h1>Ra dấu. <span>Bắt nhịp.</span></h1><p>Dùng bàn tay và biểu cảm để chinh phục từng thử thách.</p></div><div class="record"><span>KỶ LỤC CAMERA</span><strong id="best">000</strong><span>Lưu trên thiết bị này</span></div></div>
+      <div class="playground">
+        <section class="camera-stage" aria-label="Camera nhận diện tay và mặt">
+          <div class="stage-header"><span id="camera-state"><i></i> CAMERA ĐANG TẮT</span><span id="mode-badge">CHẾ ĐỘ CAMERA</span></div>
+          <div class="view">
+            <video id="camera-video" autoplay muted playsinline aria-label="Hình ảnh camera phản chiếu như gương"></video>
+            <canvas id="tracking" aria-hidden="true"></canvas>
+            <div id="placeholder" class="placeholder"><div id="placeholder-icon" class="placeholder-icon"></div><h2 id="placeholder-title">Tay và mặt.<br />Cùng vào nhịp.</h2><p id="placeholder-copy">Đưa mặt và một bàn tay vào khung hình.<br />Camera chỉ mở khi bạn cho phép.</p><button id="camera-enable" class="button primary">Bật camera <span aria-hidden="true">→</span></button><button id="practice-intro" class="text-button">Hoặc tập bằng bàn phím</button></div>
+            <span id="live-label" class="live-label" hidden>TRỰC TIẾP · XỬ LÝ TRÊN THIẾT BỊ</span>
+            <div id="round-overlay" class="round-overlay" hidden><h2 id="overlay-title"></h2><p id="overlay-copy"></p><button id="exit" class="text-button">Về màn hình đầu</button></div>
+          </div>
+          <div id="detectors" class="detectors"><div><span class="sensor-label">BÀN TAY</span><strong id="hand-status">Chưa nhận diện</strong><span id="hand-confidence">Dùng tay trái hoặc phải</span></div><div><span class="sensor-label">KHUÔN MẶT</span><strong id="face-status">Chưa nhận diện</strong><span id="face-confidence">Nhìn vào camera</span></div></div>
+          <div class="camera-toolbar"><button id="camera-toggle" class="text-button" disabled>Tắt camera</button><button id="recalibrate" class="text-button" disabled>Hiệu chỉnh lại mặt</button><span>Không ghi hình. Không tải video lên.</span></div>
+        </section>
+        <section class="challenge-panel" aria-label="Thử thách hiện tại">
+          <div class="hud"><div><span id="score-label">ĐIỂM</span><strong id="score">000</strong></div><div><span>CÒN LẠI</span><strong id="time">60<span>s</span></strong></div></div>
+          <div class="challenge-content"><div class="challenge-heading"><span id="target-kind" class="badge">TAY + MẶT</span><span id="task-time">Mỗi yêu cầu: 8 giây</span></div><div id="target-icon" class="target-icon"></div><h2 id="target-name">Sẵn sàng ra dấu?</h2><p id="target-instruction">Làm đúng động tác được yêu cầu, giữ 0,6 giây để ghi 10 điểm.</p><div class="hold-label"><span id="hold-label">Tiến độ giữ động tác</span><strong id="hold-time">0,0 / 0,6s</strong></div><progress id="hold-progress" max="1" value="0" aria-label="Tiến độ giữ đúng cử chỉ"></progress><p id="feedback" class="feedback" role="status">Bật camera hoặc chọn tập bằng bàn phím.</p></div>
+          <div class="play-controls"><button id="start" class="button primary" disabled>Bắt đầu lượt chơi <span aria-hidden="true">→</span></button><button id="pause" class="button quiet" disabled>Tạm dừng <kbd>Esc</kbd></button><button id="practice" class="text-button">Tập bằng bàn phím</button></div>
+          <div class="round-stats"><span><strong id="correct">0</strong> động tác đúng</span><span><strong id="missed">0</strong> bỏ lỡ</span></div>
+        </section>
+      </div>
+      <section id="calibration" class="calibration" aria-label="Hiệu chỉnh camera" hidden><div><strong id="calibration-title">Đang chuẩn bị camera…</strong><p id="camera-message" role="status">Chờ mô hình nhận diện tay và mặt khởi động.</p></div><progress id="calibration-progress" max="1" value="0" aria-label="Tiến độ hiệu chỉnh khuôn mặt"></progress></section>
+      <section id="practice-controls" class="practice-controls" aria-labelledby="practice-title" hidden><div><h2 id="practice-title">Tập không cần camera</h2><p>Giữ phím 1–9, 0, Q, W hoặc nút tương ứng. Thả ra trước yêu cầu tiếp theo. Điểm tập không lưu kỷ lục.</p></div><div id="gesture-buttons" class="gesture-buttons"></div></section>
+      <section class="instructions" aria-label="Cách chơi"><div><h2>Một lượt. Hai cách ra dấu.</h2><p>Trong 60 giây, thử thách xen kẽ bàn tay và khuôn mặt. Giữ đúng 0,6 giây, thả động tác rồi đón yêu cầu mới.</p></div><div class="gesture-legend"><h3>Bàn tay</h3><p>Mở tay · Nắm tay · Ngón cái lên/xuống · Chữ V · Chỉ lên · Dấu I love you</p><h3>Khuôn mặt</h3><p>Cười · Há miệng · Nhắm một mắt · Nhướng mày · Chu môi</p></div><div><h3>Để nhận diện tốt hơn</h3><p>Đủ sáng, thấy rõ khuôn mặt và một bàn tay. Giữ mặt bình thường khi hiệu chỉnh. Mất cả tay và mặt, game tự tạm dừng.</p></div></section>
+      <footer><span><i></i> Thực hiện động tác nhẹ nhàng, trong phạm vi thoải mái.</span><span>HANDS UP. FACE ON. <span aria-hidden="true">+</span></span></footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

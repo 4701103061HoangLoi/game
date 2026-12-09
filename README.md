@@ -1,57 +1,54 @@
 # Hai game điều khiển bằng camera
 
-- [`game-1/`](game-1/): **Neon Dodge**, game né chướng ngại vật chỉ bằng cử chỉ đầu, đã triển khai.
-- [`game-2/`](game-2/): thư mục riêng dành cho game thử thách cử chỉ, chưa triển khai.
+Hai game độc lập, giao diện tiếng Việt, AI chạy trên thiết bị:
 
-## Chạy game 1
+- [`game-1/`](game-1/): **Neon Dodge** — xoay đầu đổi làn, ngẩng đầu nhảy, cúi đầu né chướng ngại vật.
+- [`game-2/`](game-2/): **Gesture Quest** — thử thách 12 động tác tay và mặt trong 60 giây.
 
-Yêu cầu Node.js 20.19+ hoặc 22.12+ và npm.
+## Chạy cục bộ
+
+Yêu cầu Node.js 20.19+ hoặc 22.12+ và npm. Mỗi thư mục có phụ thuộc, lệnh và bản build riêng.
 
 ```sh
-cd game-1
+cd game-1             # Hoặc cd game-2
 npm install
 npm run dev
 ```
 
-Mở **http://localhost:5173** trên máy đang chạy game. Không mở trực tiếp `index.html`. Khi dùng camera trên thiết bị khác hoặc đưa lên hosting, cần HTTPS; địa chỉ HTTP trong mạng LAN thường không được cấp camera.
+Mở **http://localhost:5173** cho game 1, **http://localhost:5174** cho game 2. Không mở trực tiếp `index.html`. Camera cần localhost hoặc HTTPS; HTTP qua địa chỉ LAN thường không cấp quyền camera.
 
-## Cách chơi
+## Game 1 — Neon Dodge
 
-Lần chơi đầu, sau khi chọn điều khiển bằng camera hoặc bàn phím, game hướng dẫn bốn động tác: sang trái, sang phải, nhảy và giữ cúi. Bài tập dùng các nút và cử chỉ thật, không có vật cản hay tính điểm. Có thể **Bỏ qua hướng dẫn** để vào lượt chơi ngay.
+Lần đầu có bài tập tương tác bốn động tác, có thể bỏ qua và mở lại bằng **Tập chơi lại**. Camera hiệu chỉnh đầu nhìn thẳng khoảng hai giây. Mỗi lần xoay mặt trái/phải chuyển một làn; nhìn về trước giữ nguyên làn. Muốn chuyển tiếp cùng hướng, nhìn về trước rồi xoay lại. Ngẩng nhẹ để nhảy, giữ cúi đầu để chui.
 
-Hoàn thành hoặc bỏ qua sẽ được ghi nhớ trên thiết bị. Muốn luyện lại, chọn **Tập chơi lại** ở màn hình bắt đầu hoặc sau khi kết thúc lượt. Nếu trình duyệt chặn lưu dữ liệu hoặc bạn xóa dữ liệu trang web, hướng dẫn có thể hiện lại khi mở trang lần sau.
+Khối cam: đổi làn. Rào vàng: nhảy qua. Thanh hồng trên cao: cúi chui dưới. Sống sót tăng điểm; va chạm kết thúc lượt. Bàn phím **← → / A D**, **↑ / Space** để nhảy, giữ **↓ / S** để cúi; có nút chạm. **Esc / P** tạm dừng hoặc tiếp tục.
 
-1. Nhấn **Bật camera để chơi**, đồng ý quyền camera và chờ AI khởi động.
-2. Có thể ngồi chơi. Đưa mặt vào giữa khung hình, nhìn thẳng vào camera và giữ đầu yên khoảng hai giây để hiệu chỉnh.
-3. Nhấn **Bắt đầu bằng camera**. Mỗi lần xoay mặt trái/phải chuyển một làn theo hướng đó. Nhìn về phía trước giữ nguyên làn hiện tại, không tự về giữa. Muốn chuyển thêm một làn cùng hướng, đưa mặt về phía trước rồi xoay lại; giữ nguyên hướng xoay không chuyển liên tục. Từ làn ngoài, xoay một lần theo hướng ngược lại để sang làn giữa. Ngẩng đầu nhẹ để nhảy; cúi đầu và giữ để chui dưới vật cản. Đưa đầu về hướng nhìn thẳng trước khi ngẩng để nhảy lần tiếp theo. Camera hiển thị như gương; luôn giữ mặt trong khung hình. Dịch người hoặc đầu trong khung hình mà không đổi góc sẽ không điều khiển game.
-4. **Khối cao màu cam:** đổi làn. **Rào thấp màu vàng:** nhảy qua. **Thanh trên cao màu hồng:** cúi chui dưới. Đổi làn cũng tránh được cả ba loại. Điểm tăng theo thời gian sống sót, tốc độ tăng mỗi 15 giây. Va chạm kết thúc lượt.
+## Game 2 — Gesture Quest
 
-Không có camera: chọn **Chơi bằng bàn phím**, dùng **← → / A D** đổi làn, **↑ / Space** để nhảy, giữ **↓ / S** để cúi; thả phím để đứng lại. Trên điện thoại dùng nút trái/phải, **Nhảy** và giữ nút **Giữ để cúi**. Không nhảy liên tiếp khi còn trên không hoặc khi đang cúi.
+Bấm **Bật camera**, cấp quyền và giữ mặt bình thường khoảng hai giây để hiệu chỉnh. Đưa mặt cùng một bàn tay vào khung hình rồi bắt đầu. Thử thách xen kẽ tay và mặt: giữ đúng **0,6 giây** được **10 điểm**, thả động tác vừa làm để nhận yêu cầu mới. Mỗi yêu cầu có **8 giây**, mỗi lượt **60 giây**. Có 7 cử chỉ tay (mở, nắm, ngón cái lên/xuống, chữ V, chỉ lên, I love you) và 5 động tác mặt (cười, há miệng, nhắm một mắt, nhướng mày, chu môi).
 
-**Esc / P** để tạm dừng hoặc tiếp tục. Khi camera mất dấu, game dừng và chỉ tiếp tục khi bạn nhấn nút. **Đo lại** dùng khi tạm dừng; **Về màn hình bắt đầu** cũng tắt camera.
-
-Chỉ cần cử động đầu nhẹ trong phạm vi thoải mái, không cần đứng lên hoặc nhảy bằng cơ thể. Kỷ lục lưu bằng `localStorage` trên thiết bị; không có tài khoản hoặc bảng xếp hạng online.
+Có hướng dẫn trực tiếp và khung nhận diện phản chiếu như gương. Mất cả tay và mặt sẽ tạm dừng. **Tập bằng bàn phím** dùng phím **1–9, 0, Q, W** hoặc giữ các nút chạm; điểm tập không lưu vào kỷ lục camera. Xem chi tiết tại [`game-2/README.md`](game-2/README.md).
 
 ## Build và kiểm thử
 
-Chạy các lệnh trong `game-1/`:
+Chạy trong thư mục game tương ứng:
 
 ```sh
-npm test                # Vitest: luật chơi và ánh xạ góc đầu
-npm run build          # Kiểm tra TypeScript và tạo dist/
-npm run preview        # Xem bản build tại localhost:4173
-npx playwright install chromium  # Cài trình duyệt kiểm thử lần đầu
-npm run test:e2e        # Luồng chơi, camera lỗi, hủy camera, responsive
+npm test                        # Vitest: luật chơi và diễn giải tín hiệu
+npm run build                   # Kiểm tra TypeScript, tạo dist/
+npm run preview                 # Game 1: 4173; game 2: 4174
+npx playwright install chromium  # Chuẩn bị trình duyệt kiểm thử lần đầu
+npm run test:e2e                 # Luồng chơi, camera, responsive
 ```
 
-Có thể dùng Chromium sẵn có: `CHROMIUM_PATH=/path/to/chromium npm run test:e2e`.
+Có Chromium sẵn: `CHROMIUM_PATH=/path/to/chromium npm run test:e2e`.
 
-Đưa nội dung `game-1/dist/` lên static hosting có HTTPS. Giữ nguyên các thư mục `models/`, `wasm/`, `fonts/`; Vite đã cấu hình đường dẫn tương đối để hỗ trợ hosting dưới thư mục con.
+Đưa nội dung `dist/` của từng game lên static hosting HTTPS. Giữ nguyên `models/`, `wasm/`, `fonts/`. Đường dẫn tương đối hỗ trợ hosting dưới thư mục con.
 
 ## AI và dữ liệu
 
-Game dùng [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js) để lấy ma trận hướng khuôn mặt. Góc xoay trái/phải (yaw) điều khiển làn, góc cúi/ngẩng (pitch) điều khiển cúi/nhảy; không dùng vai hoặc vị trí cơ thể. Có lọc rung, hiệu chỉnh hướng nhìn thẳng và ngưỡng vào/ra riêng. Mô hình, WebAssembly và font được phục vụ cùng game; video được xử lý cục bộ, không ghi hình, không gửi frame lên máy chủ. Không cần API key.
+Cả hai game dùng MediaPipe, không cần API key hoặc backend. Game 1 lấy hướng đầu từ Face Landmarker. Game 2 dùng Gesture Recognizer cho tay, Face Landmarker cho độ mở miệng và hai khóe cười; đây là nhận diện động tác, không suy luận cảm xúc.
 
-Mô hình khuôn mặt khoảng 3,6 MB; hai bản WASM (SIMD và dự phòng) khoảng 21 MB. AI chỉ tải khi bật camera. Thử GPU trước, dùng CPU nếu khởi tạo GPU thất bại. Nhận diện có thể chậm trên điện thoại yếu hoặc không ổn định khi thiếu ánh sáng; dùng bàn phím khi cần.
+Mô hình, WebAssembly và font được phục vụ cùng game; AI tải khi bật camera. Không lưu hình, không tải video lên mạng, không có analytics. Tắt camera hoặc về màn hình đầu sẽ dừng webcam. Kỷ lục chỉ lưu bằng `localStorage` trên thiết bị. AI thử GPU, dùng CPU nếu khởi tạo GPU thất bại.
 
-Nguồn tài nguyên và giấy phép xem [`game-1/THIRD_PARTY.md`](game-1/THIRD_PARTY.md). Kiểm thử tự động không thay thế việc kiểm tra độ nhạy và ánh sáng bằng webcam thật.
+Nguồn và giấy phép: [`game-1/THIRD_PARTY.md`](game-1/THIRD_PARTY.md), [`game-2/THIRD_PARTY.md`](game-2/THIRD_PARTY.md). Kiểm thử tự động không thay thế kiểm tra độ nhạy, ánh sáng và hiệu năng bằng webcam thật.
