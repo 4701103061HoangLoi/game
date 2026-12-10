@@ -1,5 +1,28 @@
+# Phụ thuộc và kết quả build của cả hai game
 node_modules/
 dist/
+.vite/
+*.tsbuildinfo
+
+# Kết quả kiểm thử
+coverage/
 test-results/
 playwright-report/
+**/playwright/.cache/
+
+# Cấu hình riêng; vẫn theo dõi các tệp mẫu
+.env
+.env.*
+!.env.example
+!.env.*.example
 *.local
+
+# Log và bộ nhớ đệm cục bộ
+*.log
+/.impeccable/hook.cache.json
+
+# Tệp tạm của hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
