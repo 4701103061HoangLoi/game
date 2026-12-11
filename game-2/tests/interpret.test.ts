@@ -17,8 +17,8 @@ describe('hand interpretation', () => {
 });
 describe('face interpretation and calibration', () => {
   it('requires all face scores and uses both smile corners', () => {
-    const categories = [{ categoryName: 'mouthSmileLeft', score: 0.9 }, { categoryName: 'mouthSmileRight', score: 0.6 }, { categoryName: 'jawOpen', score: 0.1 }, ...['eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'mouthPucker'].map(categoryName => ({ categoryName, score: 0.05 }))];
-    expect(readExpression(categories)).toEqual({ smile: 0.6, mouth: 0.1, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05 });
+    const categories = [{ categoryName: 'mouthSmileLeft', score: 0.9 }, { categoryName: 'mouthSmileRight', score: 0.6 }, { categoryName: 'jawOpen', score: 0.1 }, ...['eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'mouthPucker', 'browDownLeft', 'browDownRight', 'mouthPressLeft', 'mouthPressRight'].map(categoryName => ({ categoryName, score: 0.05 }))];
+    expect(readExpression(categories)).toEqual({ smile: 0.6, mouth: 0.1, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05, frown: 0.05, press: 0.05 });
     expect(readExpression(categories.slice(1))).toBeNull();
     expect(readExpression([...categories.slice(0, 2), { categoryName: 'jawOpen', score: NaN }])).toBeNull();
   });
@@ -61,6 +61,40 @@ it('clamps tracking boxes and rejects invalid points', () => {
 });
 
 describe('additional face gestures', () => {
+  it('recognizes surprise only when both the mouth and eyebrows pass their thresholds', () => {
+    const calibration = calibrated();
+    expect(calibration.gesture({ ...sample(13, 0.1, 0.85), brows: 0.85 })).toBe('surprise');
+    expect(calibration.gesture({ ...sample(14, 0.1, 0.85), brows: 0.4 })).toBe('mouth');
+    expect(calibration.gesture({ ...sample(15), brows: 0.85 })).toBe('brows');
+    calibration.baseline!.mouth = 0.29;
+    calibration.baseline!.brows = 0.39;
+    expect(calibration.gesture({ ...sample(16, 0.1, 0.57), brows: 0.65 })).toBeNull();
+    expect(calibration.gesture({ ...sample(17, 0.1, 0.85), brows: 0.85 })).toBe('surprise');
+  });
+  it.each(['frown', 'press'] as const)('recognizes %s with a calibrated threshold and requires release', field => {
+    const calibration = calibrated();
+    expect(calibration.gesture({ ...sample(13), [field]: 0.85 })).toBe(field);
+    expect(calibration.gesture(sample(14))).toBeNull();
+    expect(calibration.gesture({ ...sample(15), [field]: 0.4 })).toBeNull();
+    expect(calibration.gesture({ ...sample(16, 0.8), [field]: 0.85 })).toBe('smile');
+    expect(calibration.gesture({ ...sample(17, 0.1, 0.8), [field]: 0.85 })).toBe('mouth');
+    expect(calibration.gesture({ ...sample(18), [field]: 0.85, present: false })).toBeNull();
+    calibration.reset();
+    for (let at = 20; at < 32; at++) calibration.observe({ ...sample(at), [field]: 0.34 });
+    expect(calibration.baseline?.[field]).toBeCloseTo(0.34);
+    expect(calibration.gesture({ ...sample(32), [field]: 0.61 })).toBeNull();
+    expect(calibration.gesture({ ...sample(33), [field]: 0.85 })).toBe(field);
+  });
+  it('requires both sides of a frown or lip press', () => {
+    const names = ['mouthSmileLeft', 'mouthSmileRight', 'jawOpen', 'eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'mouthPucker', 'browDownLeft', 'browDownRight', 'mouthPressLeft', 'mouthPressRight'];
+    const calibration = calibrated();
+    for (const pair of [['browDownLeft', 'browDownRight'], ['mouthPressLeft', 'mouthPressRight']]) {
+      for (const active of pair) {
+        const expression = readExpression(names.map(categoryName => ({ categoryName, score: categoryName === active ? 0.9 : 0.05 })))!;
+        expect(calibration.gesture({ ...sample(13), ...expression })).toBeNull();
+      }
+    }
+  });
   it.each(['blinkLeft', 'blinkRight'] as const)('recognizes a held %s eye but not both eyes closed', eye => {
     const calibration = calibrated();
     expect(calibration.gesture({ ...sample(13), [eye]: 0.85 })).toBe('wink');
@@ -75,7 +109,7 @@ describe('additional face gestures', () => {
     expect(calibration.gesture({ ...sample(16, 0.8), pucker: 0.85 })).toBe('smile');
     expect(calibration.gesture({ ...sample(17, 0.1, 0.8), pucker: 0.85 })).toBe('mouth');
   });
-  it.each(['blinkLeft', 'blinkRight', 'brows', 'pucker'] as const)('does not calibrate while %s is active', field => {
+  it.each(['blinkLeft', 'blinkRight', 'brows', 'pucker', 'frown', 'press'] as const)('does not calibrate while %s is active', field => {
     const calibration = new FaceCalibration();
     for (let at = 1; at <= 20; at++) calibration.observe({ ...sample(at), [field]: 0.8 });
     expect(calibration.baseline).toBeNull(); expect(calibration.progress).toBe(0);
@@ -93,7 +127,7 @@ describe('additional face gestures', () => {
     expect(calibration.gesture({ ...sample(18), blinkLeft: 0.85 })).toBe('wink');
   });
   it('rejects invalid or missing new blendshape scores', () => {
-    const names = ['mouthSmileLeft', 'mouthSmileRight', 'jawOpen', 'eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'mouthPucker'];
+    const names = ['mouthSmileLeft', 'mouthSmileRight', 'jawOpen', 'eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'mouthPucker', 'browDownLeft', 'browDownRight', 'mouthPressLeft', 'mouthPressRight'];
     const categories = names.map(categoryName => ({ categoryName, score: 0.1 }));
     for (const name of names) {
       expect(readExpression(categories.filter(category => category.categoryName !== name))).toBeNull();

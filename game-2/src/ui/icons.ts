@@ -13,6 +13,9 @@ const paths: Record<Gesture, string> = {
   wink: '<circle cx="12" cy="12" r="9"/><path d="M7 9h3m6 0h.01M8 15q4 4 8 0"/>',
   brows: '<circle cx="12" cy="12" r="9"/><path d="m6 7 4-1m4 0 4 1M8 10h.01M16 10h.01M9 16h6"/>',
   pucker: '<circle cx="12" cy="12" r="9"/><path d="M8 9h.01M16 9h.01m-6 5 2 1-2 1m4-2-2 1 2 1"/>',
+  surprise: '<circle cx="12" cy="12" r="9"/><path d="M6 6q2-2 4 0m4 0q2-2 4 0M8 9h.01M16 9h.01"/><ellipse cx="12" cy="15" rx="2.5" ry="3.5"/>',
+  frown: '<circle cx="12" cy="12" r="9"/><path d="m6 7 4 2m4 0 4-2M8 11h.01M16 11h.01M8 17q4-4 8 0"/>',
+  press: '<circle cx="12" cy="12" r="9"/><path d="M8 9h.01M16 9h.01M8 15h8m-7 2h6"/>',
 };
 
 export function gestureIcon(id: Gesture) {

@@ -174,7 +174,7 @@ function render() {
   button('camera-enable').hidden = practice;
   button('practice-intro').hidden = practice;
   text('placeholder-title', practice ? 'Giữ phím để ra dấu.' : cameraState === 'loading' ? 'Đang khởi động AI…' : 'Tay và mặt. Cùng vào nhịp.');
-  text('placeholder-copy', practice ? 'Giữ phím 1–9, 0, Q, W hoặc các nút phía dưới. Đây là lượt tập, điểm không lưu kỷ lục.' : 'Đưa mặt và một bàn tay vào khung hình. Camera chỉ mở khi bạn cho phép.');
+  text('placeholder-copy', practice ? 'Giữ phím 1–9, 0, Q, W, E, R, T hoặc các nút phía dưới. Đây là lượt tập, điểm không lưu kỷ lục.' : 'Đưa mặt và một bàn tay vào khung hình. Camera chỉ mở khi bạn cho phép.');
   text('camera-enable', cameraState === 'loading' ? 'Hủy khởi động' : 'Bật camera →');
   button('camera-toggle').disabled = cameraState === 'off';
   text('camera-toggle', cameraState === 'loading' ? 'Hủy khởi động' : 'Tắt camera');

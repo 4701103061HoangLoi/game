@@ -3,7 +3,7 @@
 Hai game độc lập, giao diện tiếng Việt, AI chạy trên thiết bị:
 
 - [`game-1/`](game-1/): **Neon Dodge** — xoay đầu sang trái/phải để đổi làn, ngẩng đầu để nhảy.
-- [`game-2/`](game-2/): **Gesture Quest** — thử thách 12 động tác tay và mặt trong 60 giây.
+- [`game-2/`](game-2/): **Gesture Quest** — thử thách 15 động tác tay và mặt trong 60 giây.
 
 ## Chạy cục bộ
 
@@ -25,9 +25,9 @@ Khối cam: đổi làn. Rào vàng: nhảy qua. Sống sót tăng điểm; va c
 
 ## Game 2 — Gesture Quest
 
-Bấm **Bật camera**, cấp quyền và giữ mặt bình thường khoảng hai giây để hiệu chỉnh. Đưa mặt cùng một bàn tay vào khung hình rồi bắt đầu. Thử thách xen kẽ tay và mặt: giữ đúng **0,6 giây** được **10 điểm**, thả động tác vừa làm để nhận yêu cầu mới. Mỗi yêu cầu có **8 giây**, mỗi lượt **60 giây**. Có 7 cử chỉ tay (mở, nắm, ngón cái lên/xuống, chữ V, chỉ lên, I love you) và 5 động tác mặt (cười, há miệng, nhắm một mắt, nhướng mày, chu môi).
+Bấm **Bật camera**, cấp quyền và giữ mặt bình thường khoảng hai giây để hiệu chỉnh. Đưa mặt cùng một bàn tay vào khung hình rồi bắt đầu. Thử thách xen kẽ tay và mặt: giữ đúng **0,6 giây** được **10 điểm**, thả động tác vừa làm để nhận yêu cầu mới. Mỗi yêu cầu có **8 giây**, mỗi lượt **60 giây**. Có 7 cử chỉ tay (mở, nắm, ngón cái lên/xuống, chữ V, chỉ lên, I love you) và 8 động tác mặt (cười, há miệng, nhắm một mắt, nhướng mày, chu môi, ngạc nhiên, cau mày, mím môi).
 
-Có hướng dẫn trực tiếp và khung nhận diện phản chiếu như gương. Mất cả tay và mặt sẽ tạm dừng. **Tập bằng bàn phím** dùng phím **1–9, 0, Q, W** hoặc giữ các nút chạm; điểm tập không lưu vào kỷ lục camera. Xem chi tiết tại [`game-2/README.md`](game-2/README.md).
+Có hướng dẫn trực tiếp và khung nhận diện phản chiếu như gương. Mất cả tay và mặt sẽ tạm dừng. **Tập bằng bàn phím** dùng phím **1–9, 0, Q, W, E, R, T** hoặc giữ các nút chạm; điểm tập không lưu vào kỷ lục camera. Xem chi tiết tại [`game-2/README.md`](game-2/README.md).
 
 ## Build và kiểm thử
 
@@ -47,7 +47,7 @@ Có Chromium sẵn: `CHROMIUM_PATH=/path/to/chromium npm run test:e2e`.
 
 ## AI và dữ liệu
 
-Cả hai game dùng MediaPipe, không cần API key hoặc backend. Game 1 lấy hướng đầu từ Face Landmarker. Game 2 dùng Gesture Recognizer cho tay, Face Landmarker cho độ mở miệng và hai khóe cười; đây là nhận diện động tác, không suy luận cảm xúc.
+Cả hai game dùng MediaPipe, không cần API key hoặc backend. Game 1 lấy hướng đầu từ Face Landmarker. Game 2 dùng Gesture Recognizer cho tay, Face Landmarker cho độ mở miệng, hai khóe cười, mắt, lông mày và môi; đây là nhận diện động tác, không suy luận cảm xúc.
 
 Mô hình, WebAssembly và font được phục vụ cùng game; AI tải khi bật camera. Không lưu hình, không tải video lên mạng, không có analytics. Tắt camera hoặc về màn hình đầu sẽ dừng webcam. Kỷ lục chỉ lưu bằng `localStorage` trên thiết bị. AI thử GPU, dùng CPU nếu khởi tạo GPU thất bại.
 

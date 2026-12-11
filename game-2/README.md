@@ -1,6 +1,6 @@
 # Gesture Quest — Game 2
 
-Game thử thách **12 cử chỉ tay và động tác mặt** bằng camera, giao diện tiếng Việt. Độc lập với `../game-1/`.
+Game thử thách **15 cử chỉ tay và động tác mặt** bằng camera, giao diện tiếng Việt. Độc lập với `../game-1/`.
 
 ## Khởi động
 
@@ -35,6 +35,9 @@ Mở **http://localhost:5174**. Camera cần localhost hoặc HTTPS. Bản produ
 | Mặt | Nhắm một mắt, mắt còn lại mở | 0 |
 | Mặt | Nhướng mày | Q |
 | Mặt | Chu môi | W |
+| Mặt | Ngạc nhiên (nhướng mày + há miệng) | E |
+| Mặt | Cau mày | R |
+| Mặt | Mím môi | T |
 
 **Tập bằng bàn phím** không cần camera: giữ phím hoặc giữ nút tương ứng, rồi thả. Điểm tập không lưu kỷ lục camera. **Esc / P** tạm dừng/tiếp tục; rời cửa sổ hoặc mất cả tay và mặt cũng tự tạm dừng. Khi quay lại, bấm **Tiếp tục**. Camera bị đứng hình sẽ xóa tín hiệu cũ, không tiếp tục tính điểm từ ảnh bị treo.
 
@@ -43,7 +46,7 @@ Mở **http://localhost:5174**. Camera cần localhost hoặc HTTPS. Bản produ
 ## AI và riêng tư
 
 - MediaPipe **Gesture Recognizer** phân loại một bàn tay, ngưỡng tin cậy 70%.
-- **Face Landmarker** lấy độ mở hàm, hai khóe cười, độ nhắm từng mắt, nhướng mày và chu môi; hiệu chỉnh theo mặt bình thường. Nhắm cả hai mắt không được tính là nhắm một mắt; chớp mắt ngắn không đủ thời gian giữ. Không chẩn đoán cảm xúc hay nhận dạng danh tính.
+- **Face Landmarker** lấy độ mở hàm, hai khóe cười, độ nhắm từng mắt, nhướng/cau mày, chu môi và mím môi; hiệu chỉnh theo mặt bình thường. Ngạc nhiên cần đồng thời nhướng mày và há miệng, được ưu tiên trước hai động tác riêng lẻ. Nhắm cả hai mắt không được tính là nhắm một mắt; chớp mắt ngắn không đủ thời gian giữ. Không chẩn đoán cảm xúc hay nhận dạng danh tính.
 - Hai mô hình xử lý xen kẽ trên luồng video, thử GPU rồi CPU. Mô hình và WASM nằm trong `public/`, không cần API key, backend hoặc CDN.
 - Không ghi hình, lưu ảnh hoặc gửi video lên mạng. Thiết bị yếu và ánh sáng kém có thể làm nhận diện chậm; có chế độ tập thay thế.
 

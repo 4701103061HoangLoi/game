@@ -68,8 +68,8 @@ describe('GestureGame', () => {
       }
     }
   });
-  it('assigns a distinct practice key to all twelve gestures without conflicting with pause', () => {
-    expect(challenges).toHaveLength(12);
+  it('assigns a distinct practice key to all fifteen gestures without conflicting with pause', () => {
+    expect(challenges).toHaveLength(15);
     expect(new Set(challenges.map(item => item.key)).size).toBe(challenges.length);
     expect(challenges.some(item => item.key === 'p')).toBe(false);
   });

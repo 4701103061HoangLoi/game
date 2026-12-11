@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function fakeVideo(page: Page) {
   await page.addInitScript(() => {
     const state = window as any;
-    state.signs = { hand: true, face: true, label: 'None', smile: 0.05, mouth: 0.05, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05, frozen: false };
+    state.signs = { hand: true, face: true, label: 'None', smile: 0.05, mouth: 0.05, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05, frown: 0.05, press: 0.05, frozen: false };
     navigator.mediaDevices.getUserMedia = async () => {
       const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 480;
       const context = canvas.getContext('2d')!;
@@ -24,7 +24,7 @@ async function mockAI(page: Page) {
     body: `export const FilesetResolver = {forVisionTasks: async () => ({})};
       const points = [{x:.2,y:.2},{x:.8,y:.8}];
       export const GestureRecognizer = {createFromOptions: async () => ({close(){},recognizeForVideo(){ const s=window.signs; return {landmarks:s.hand?[points]:[],gestures:s.hand?[[{categoryName:s.label,score:.95}]]:[]}; }})};
-      export const FaceLandmarker = {createFromOptions: async () => ({close(){},detectForVideo(){const s=window.signs;return {faceLandmarks:s.face?[points]:[],faceBlendshapes:s.face?[{categories:[{categoryName:'mouthSmileLeft',score:s.smile},{categoryName:'mouthSmileRight',score:s.smile},{categoryName:'jawOpen',score:s.mouth},{categoryName:'eyeBlinkLeft',score:s.blinkLeft},{categoryName:'eyeBlinkRight',score:s.blinkRight},{categoryName:'browInnerUp',score:s.brows},{categoryName:'browOuterUpLeft',score:s.brows},{categoryName:'browOuterUpRight',score:s.brows},{categoryName:'mouthPucker',score:s.pucker}]}]:[]}; }})};`,
+      export const FaceLandmarker = {createFromOptions: async () => ({close(){},detectForVideo(){const s=window.signs;return {faceLandmarks:s.face?[points]:[],faceBlendshapes:s.face?[{categories:[{categoryName:'mouthSmileLeft',score:s.smile},{categoryName:'mouthSmileRight',score:s.smile},{categoryName:'jawOpen',score:s.mouth},{categoryName:'eyeBlinkLeft',score:s.blinkLeft},{categoryName:'eyeBlinkRight',score:s.blinkRight},{categoryName:'browInnerUp',score:s.brows},{categoryName:'browOuterUpLeft',score:s.brows},{categoryName:'browOuterUpRight',score:s.brows},{categoryName:'mouthPucker',score:s.pucker},{categoryName:'browDownLeft',score:s.frown},{categoryName:'browDownRight',score:s.frown},{categoryName:'mouthPressLeft',score:s.press},{categoryName:'mouthPressRight',score:s.press}]}]:[]}; }})};`,
   }));
 }
 async function signs(page: Page, value: Record<string, unknown>) {
@@ -140,12 +140,15 @@ test('new hand and face gestures score through the camera pipeline', async ({ pa
   await page.evaluate(() => { (window as any).questRandomValue = 3.5 / 7; });
   await page.locator('#camera-enable').click(); await expect(page.locator('#camera-state')).toHaveText('CAMERA ĐANG BẬT', { timeout: 15000 });
   await page.locator('#start').click(); await expect(page.locator('#round-overlay')).toBeVisible(); await expect(page.locator('#round-overlay')).toBeHidden({ timeout: 6000 });
-  const neutral = { smile: 0.05, mouth: 0.05, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05 };
+  const neutral = { smile: 0.05, mouth: 0.05, blinkLeft: 0.05, blinkRight: 0.05, brows: 0.05, pucker: 0.05, frown: 0.05, press: 0.05 };
   let score = 0;
   const pairs = [
     { hand: 'Giơ chữ V', label: 'Victory', index: 3, face: 'Nhắm một mắt', faceIndex: 2, expression: { blinkLeft: 0.85 } },
     { hand: 'Chỉ tay lên', label: 'Pointing_Up', index: 4, face: 'Nhướng mày', faceIndex: 3, expression: { brows: 0.85 } },
     { hand: 'Ngón cái xuống', label: 'Thumb_Down', index: 5, face: 'Chu môi', faceIndex: 4, expression: { pucker: 0.85 } },
+    { hand: 'Mở bàn tay', label: 'Open_Palm', index: 0, face: 'Ngạc nhiên', faceIndex: 5, expression: { mouth: 0.85, brows: 0.85 } },
+    { hand: 'Nắm bàn tay', label: 'Closed_Fist', index: 1, face: 'Cau mày', faceIndex: 6, expression: { frown: 0.85 } },
+    { hand: 'Giơ ngón cái', label: 'Thumb_Up', index: 2, face: 'Mím môi', faceIndex: 7, expression: { press: 0.85 } },
   ];
   for (const pair of pairs) {
     await page.evaluate(value => { (window as any).questRandomValue = value; }, (pair.index + 0.5) / 7);
@@ -153,30 +156,30 @@ test('new hand and face gestures score through the camera pipeline', async ({ pa
     await expect(page.locator('#target-name')).toHaveText(pair.hand);
     await signs(page, { label: pair.label }); score += 10;
     await expect(page.locator('#score')).toHaveText(String(score).padStart(3, '0'));
-    await page.evaluate(value => { (window as any).questRandomValue = value; }, (pair.faceIndex + 0.5) / 5);
+    await page.evaluate(value => { (window as any).questRandomValue = value; }, (pair.faceIndex + 0.5) / 8);
     await signs(page, { label: 'None' }); await expect(page.locator('#target-name')).toHaveText(pair.face);
     await signs(page, pair.expression); score += 10;
     await expect(page.locator('#score')).toHaveText(String(score).padStart(3, '0'));
   }
   await page.evaluate(() => { (window as any).questRandomValue = 6.5 / 7; });
   await signs(page, neutral); await expect(page.locator('#target-name')).toHaveText('Dấu I love you');
-  await signs(page, { label: 'ILoveYou' }); await expect(page.locator('#score')).toHaveText('070');
-  await page.waitForTimeout(800); await expect(page.locator('#score')).toHaveText('070');
+  await signs(page, { label: 'ILoveYou' }); await expect(page.locator('#score')).toHaveText('130');
+  await page.waitForTimeout(800); await expect(page.locator('#score')).toHaveText('130');
 });
 
-test('practice has all twelve icons and supports new number and letter keys', async ({ page }) => {
+test('practice has all fifteen icons and supports new number and letter keys', async ({ page }) => {
   await page.clock.install(); await page.goto('/');
   await page.evaluate(() => { (window as any).questRandomValue = 6.5 / 7; });
   await page.locator('#practice').click(); await page.clock.runFor(3100);
-  await expect(page.locator('#gesture-buttons button')).toHaveCount(12);
-  await expect(page.locator('#gesture-buttons svg')).toHaveCount(12);
+  await expect(page.locator('#gesture-buttons button')).toHaveCount(15);
+  await expect(page.locator('#gesture-buttons svg')).toHaveCount(15);
   await expect(page.locator('#target-name')).toHaveText('Dấu I love you');
   await page.keyboard.down('9'); await page.clock.runFor(700); await expect(page.locator('#score')).toHaveText('010');
-  await page.evaluate(() => { (window as any).questRandomValue = 4.5 / 5; });
+  await page.evaluate(() => { (window as any).questRandomValue = 4.5 / 8; });
   await page.keyboard.up('9'); await page.clock.runFor(350); await expect(page.locator('#target-name')).toHaveText('Chu môi');
   await page.keyboard.down('W'); await page.clock.runFor(700); await expect(page.locator('#score')).toHaveText('020');
   await page.keyboard.up('W'); await page.clock.runFor(50); await expect(page.locator('[data-gesture="pucker"]')).toHaveAttribute('aria-pressed', 'false');
-  for (const [key, id] of [['6', 'victory'], ['7', 'point'], ['8', 'thumbDown'], ['0', 'wink'], ['Q', 'brows']]) {
+  for (const [key, id] of [['6', 'victory'], ['7', 'point'], ['8', 'thumbDown'], ['0', 'wink'], ['Q', 'brows'], ['E', 'surprise'], ['R', 'frown'], ['T', 'press']]) {
     await page.keyboard.down(key); await page.clock.runFor(50); await expect(page.locator(`[data-gesture="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.up(key); await page.clock.runFor(50); await expect(page.locator(`[data-gesture="${id}"]`)).toHaveAttribute('aria-pressed', 'false');
   }

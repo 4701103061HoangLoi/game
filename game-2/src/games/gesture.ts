@@ -1,5 +1,5 @@
 export type HandGesture = 'palm' | 'fist' | 'thumb' | 'victory' | 'point' | 'thumbDown' | 'love';
-export type FaceGesture = 'smile' | 'mouth' | 'wink' | 'brows' | 'pucker';
+export type FaceGesture = 'smile' | 'mouth' | 'wink' | 'brows' | 'pucker' | 'surprise' | 'frown' | 'press';
 export type Gesture = HandGesture | FaceGesture;
 export interface ObservedGestures { hand: HandGesture | null; face: FaceGesture | null }
 export interface Challenge { id: Gesture; kind: 'hand' | 'face'; name: string; instruction: string; key: string }
@@ -17,6 +17,9 @@ export const challenges: Challenge[] = [
   { id: 'wink', kind: 'face', name: 'Nhắm một mắt', instruction: 'Nhắm một mắt bất kỳ và giữ, mắt còn lại mở nhìn camera.', key: '0' },
   { id: 'brows', kind: 'face', name: 'Nhướng mày', instruction: 'Nhướng lông mày lên, giữ mắt mở và miệng thả lỏng.', key: 'q' },
   { id: 'pucker', kind: 'face', name: 'Chu môi', instruction: 'Chu môi ra phía trước, khép miệng và giữ nhẹ nhàng.', key: 'w' },
+  { id: 'surprise', kind: 'face', name: 'Ngạc nhiên', instruction: 'Nhướng mày và há miệng cùng lúc, giữ nhẹ nhàng như đang ngạc nhiên.', key: 'e' },
+  { id: 'frown', kind: 'face', name: 'Cau mày', instruction: 'Kéo hai lông mày xuống và gần nhau, khép miệng và giữ nhẹ nhàng.', key: 'r' },
+  { id: 'press', kind: 'face', name: 'Mím môi', instruction: 'Ép nhẹ hai môi vào nhau, không chu môi hay cười và giữ.', key: 't' },
 ];
 export const holdDuration = 0.6;
 
