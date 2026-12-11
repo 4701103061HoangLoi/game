@@ -2,7 +2,7 @@ import { hitsObstacle, playerDistance } from './geometry';
 
 export type Lane = 0 | 1 | 2;
 export type Phase = 'ready' | 'countdown' | 'running' | 'paused' | 'over';
-export type ObstacleKind = 'block' | 'hurdle' | 'gate';
+export type ObstacleKind = 'block' | 'hurdle';
 export interface Obstacle { lane: Lane; distance: number; kind: ObstacleKind }
 const jumpDuration = 0.8;
 
@@ -16,7 +16,6 @@ export class DodgeGame {
   obstacles: Obstacle[] = [];
   elapsed = 0;
   countdown = 3;
-  ducking = false;
   practice = false;
   private jumpRemaining = 0;
   private spawnIn = 1.2;
@@ -36,23 +35,18 @@ export class DodgeGame {
     this.obstacles = [];
     this.elapsed = 0;
     this.countdown = 3;
-    this.ducking = false;
     this.jumpRemaining = 0;
     this.spawnIn = 1.2;
   }
 
   jump() {
-    if (this.phase === 'running' && !this.jumping && !this.ducking) this.jumpRemaining = jumpDuration;
+    if (this.phase === 'running' && !this.jumping) this.jumpRemaining = jumpDuration;
   }
 
   startPractice() {
     this.start();
     this.practice = true;
     this.phase = 'running';
-  }
-
-  duck(active: boolean) {
-    this.ducking = active && this.phase === 'running' && !this.jumping;
   }
 
   move(lane: number) {
@@ -88,8 +82,8 @@ export class DodgeGame {
         if (this.practice) continue;
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) {
-          const kinds: ObstacleKind[] = ['block', 'hurdle', 'gate'];
-          this.obstacles.push({ lane: Math.floor(this.random() * 3) as Lane, distance: 0, kind: kinds[Math.floor(this.random() * 3)] });
+          const kinds: ObstacleKind[] = ['block', 'hurdle'];
+          this.obstacles.push({ lane: Math.floor(this.random() * 3) as Lane, distance: 0, kind: kinds[Math.floor(this.random() * kinds.length)] });
           this.spawnIn += Math.max(1.4, 2 - this.level * 0.075);
         }
         for (const obstacle of this.obstacles) {
@@ -100,7 +94,7 @@ export class DodgeGame {
           // Sample at the exact crossing, never after landing behind an already cleared obstacle.
           const crossing = (playerDistance - before) / movement;
           const heightAtCrossing = heightForJump(jumpBeforeStep - dt * crossing);
-          if (hitsObstacle(obstacle.kind, heightAtCrossing, this.ducking)) {
+          if (hitsObstacle(obstacle.kind, heightAtCrossing)) {
             this.jumpRemaining = Math.max(0, jumpBeforeStep - dt * crossing);
             obstacle.distance = playerDistance;
             this.elapsed -= dt * (1 - crossing);

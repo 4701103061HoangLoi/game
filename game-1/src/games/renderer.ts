@@ -1,6 +1,6 @@
 import type { DodgeGame, Obstacle } from './dodge';
 
-import { projectTrack, obstacleGeometry, playerDistance, jumpRise, playerHeight, duckScale } from './geometry';
+import { projectTrack, obstacleGeometry, playerDistance, jumpRise, playerHeight } from './geometry';
 
 export class TrackRenderer {
   private context: CanvasRenderingContext2D;
@@ -82,7 +82,7 @@ export class TrackRenderer {
       }
     }
     const obstacles: Obstacle[] = game.phase === 'ready'
-      ? [{ lane: 1, distance: .3, kind: 'block' }, { lane: 0, distance: .67, kind: 'hurdle' }, { lane: 2, distance: .52, kind: 'gate' }]
+      ? [{ lane: 1, distance: .3, kind: 'block' }, { lane: 0, distance: .67, kind: 'hurdle' }]
       : [...game.obstacles].sort((a, b) => a.distance - b.distance);
     for (const obstacle of obstacles) {
       if (obstacle.distance <= playerDistance) this.drawObstacle(obstacle);
@@ -92,7 +92,6 @@ export class TrackRenderer {
     ctx.save(); ctx.translate(px, py);
     ctx.fillStyle = '#050a1470';ctx.beginPath();ctx.ellipse(0, 3, 26 - game.jumpHeight * 8, 5, 0, 0, Math.PI*2);ctx.fill();
     ctx.translate(0, -game.jumpHeight * jumpRise);
-    if (game.ducking) ctx.scale(1.15, duckScale);
     const stride = game.phase === 'running' && !game.jumping && !this.reduced ? Math.sin(now / 110) * 5 : 0;
     for (const side of [-1, 1]) {
       const lift = Math.max(0, stride * side);
@@ -137,16 +136,16 @@ export class TrackRenderer {
     const z = obstacle.distance;
     const [x, y] = project((obstacle.lane - 1) * 2 / 3, z);
     const { size, height, barThickness } = obstacleGeometry(obstacle.kind, z);
-    if (obstacle.kind !== 'block') {
-      const color = obstacle.kind === 'hurdle' ? '#ffe18a' : '#ff9ec9';
-      ctx.fillStyle = obstacle.kind === 'hurdle' ? '#9c7937' : '#8b466b';
+    if (obstacle.kind === 'hurdle') {
+      const color = '#ffe18a';
+      ctx.fillStyle = '#9c7937';
       ctx.fillRect(x - size * .72, y - height, size * .14, height);
       ctx.fillRect(x + size * .58, y - height, size * .14, height);
       ctx.fillStyle = color;
       ctx.fillRect(x - size * .72, y - height, size * 1.44, barThickness);
       ctx.fillStyle = '#151728';
       for (let i = 0; i < 5; i++) ctx.fillRect(x - size * .6 + i * size * .26, y - height, size * .1, barThickness);
-      if (z < playerDistance) this.obstacleLabel(x, y - height - 10, size, obstacle.kind === 'hurdle' ? 'NHẢY ↑' : 'CÚI ↓', color);
+      if (z < playerDistance) this.obstacleLabel(x, y - height - 10, size, 'NHẢY ↑', color);
       return;
     }
     const top = y - height;

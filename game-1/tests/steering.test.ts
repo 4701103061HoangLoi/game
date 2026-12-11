@@ -75,10 +75,10 @@ describe('điều khiển chỉ bằng đầu', () => {
     for (let i = 0; i < 15; i++) steering.update(headPose(transform(25))!);
     expect(steering.lane).toBe(1);
   });
-  it('ngẩng, cúi và thẳng đầu phản hồi ngay mẫu tiếp theo, vẫn chống nhảy lặp', () => {
+  it('ngẩng đầu nhảy ngay mẫu tiếp theo, vẫn chống nhảy lặp', () => {
     const steering = calibrated();
     steering.update({ yaw: 0, pitch: 20 });
-    expect(steering.action).toBe('duck');
+    expect(steering.action).toBe('standing');
     steering.update({ yaw: 0, pitch: 0 });
     expect(steering.action).toBe('standing');
     steering.update({ yaw: 0, pitch: -20 });
@@ -154,11 +154,11 @@ describe('điều khiển chỉ bằng đầu', () => {
     }
     expect(jumps).toBe(2);
   });
-  it('cúi đầu giữ lệnh cúi, có thể xoay đổi làn đồng thời', () => {
+  it('cúi đầu không phát lệnh, vẫn có thể xoay đổi làn', () => {
     const steering = calibrated();
     hold(steering, 22, 20);
-    expect(steering.lane).toBe(2); expect(steering.action).toBe('duck');
-    hold(steering, 22, 9); expect(steering.action).toBe('duck');
+    expect(steering.lane).toBe(2); expect(steering.action).toBe('standing');
+    hold(steering, 22, 9); expect(steering.action).toBe('standing');
     hold(steering, 22, 0); expect(steering.action).toBe('standing');
     steering.reset(); expect(steering.action).toBe('standing');
   });

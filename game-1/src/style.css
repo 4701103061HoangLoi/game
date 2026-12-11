@@ -428,7 +428,7 @@ kbd {
   touch-action: none;
   user-select: none;
 }
-.action-button:hover:not(:disabled), .action-button[aria-pressed="true"] {
+.action-button:hover:not(:disabled) {
   background: #304b48;
 }
 .action-button kbd { margin-left: 5px; }

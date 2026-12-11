@@ -29,8 +29,8 @@ describe('đường chạy', () => {
       }
     }
   });
-  it('sinh đủ ba loại vật cản', () => {
-    for (const [random, kind] of [[0, 'block'], [0.5, 'hurdle'], [0.9, 'gate']] as const) {
+  it('chỉ sinh khối cao và rào thấp trên toàn dải ngẫu nhiên', () => {
+    for (const [random, kind] of [[0, 'block'], [0.49, 'block'], [0.5, 'hurdle'], [0.99, 'hurdle']] as const) {
       const game = new DodgeGame(() => random);
       game.start(); advance(game, 4.5);
       expect(game.obstacles[0].kind).toBe(kind);
@@ -87,7 +87,7 @@ describe('đường chạy', () => {
   });
 });
 
-describe('nhảy và cúi', () => {
+describe('nhảy', () => {
   it('khi nhảy trễ, hình kết thúc dừng đúng lúc chạm thay vì hiện tư thế đã vượt rào', () => {
     const game = new DodgeGame(() => 0);
     game.phase = 'running';
@@ -147,46 +147,29 @@ describe('nhảy và cúi', () => {
       game.update(0.05); expect(game.phase).toBe('over');
     }
   });
-  it('cúi chui qua thanh trên cao, đứng dậy quá sớm vẫn va chạm', () => {
-    const game = new DodgeGame(() => 0); game.phase = 'running';
-    game.obstacles = [{ lane: 1, distance: 0.86, kind: 'gate' }];
-    game.duck(true); advance(game, 0.4);
-    expect(game.phase).toBe('running');
-    game.duck(false); game.update(0.05);
-    expect(game.phase).toBe('over');
-    const safe = new DodgeGame(() => 0); safe.phase = 'running';
-    safe.obstacles = [{ lane: 1, distance: 0.86, kind: 'gate' }];
-    safe.duck(true); advance(safe, 0.9); safe.duck(false); safe.update(0.05);
-    expect(safe.phase).toBe('running');
-  });
-  it('không thể nhảy hoặc cúi xuyên khối cao, cúi không tránh rào thấp', () => {
-    for (const kind of ['block', 'hurdle'] as const) {
-      const game = new DodgeGame(); game.phase = 'running';
-      game.obstacles = [{ lane: 1, distance: 0.955, kind }];
-      game.duck(true); game.update(0.05);
-      expect(game.phase).toBe('over');
-    }
+  it('không thể nhảy xuyên khối cao', () => {
     const game = new DodgeGame(); game.phase = 'running';
     game.jump(); advance(game, 0.3);
     game.obstacles = [{ lane: 1, distance: 0.955, kind: 'block' }];
     game.update(0.05); expect(game.phase).toBe('over');
   });
-  it('không nhảy liên tiếp trên không hoặc đồng thời cúi và nhảy', () => {
+  it('không nhảy liên tiếp trên không, có thể nhảy lại khi tiếp đất', () => {
     const game = new DodgeGame(() => 0); game.phase = 'running';
-    game.duck(true); game.jump(); expect(game.jumping).toBe(false);
-    game.duck(false); game.jump(); advance(game, 0.3);
-    game.duck(true); expect(game.ducking).toBe(false);
+    game.jump(); advance(game, 0.3);
+    const height = game.jumpHeight;
+    game.jump(); expect(game.jumpHeight).toBe(height);
     game.jump(); advance(game, 1);
     expect(game.jumping).toBe(false);
+    game.jump(); expect(game.jumping).toBe(true);
   });
   it('tạm dừng giữ độ cao nhảy, chơi lại xóa tư thế cũ', () => {
     const game = new DodgeGame(() => 0);
-    game.jump(); game.duck(true); expect(game.jumping || game.ducking).toBe(false);
+    game.jump(); expect(game.jumping).toBe(false);
     game.phase = 'running'; game.jump(); advance(game, 0.3); game.pause();
     const height = game.jumpHeight; advance(game, 2);
     expect(game.jumpHeight).toBe(height);
     game.resume(); advance(game, 1); expect(game.jumping).toBe(false);
-    game.duck(true); game.start(); expect(game.ducking).toBe(false);
+    game.jump(); game.start(); expect(game.jumping).toBe(false);
     expect(game.jumpHeight).toBe(0);
   });
 });

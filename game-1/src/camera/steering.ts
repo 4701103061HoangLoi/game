@@ -20,10 +20,9 @@ export function headPose(matrix: FaceTransform | undefined): HeadPose | null {
 export class Steering {
   center: HeadPose | null = null;
   lane: Lane = 1;
-  action: 'standing' | 'jump' | 'duck' = 'standing';
+  action: 'standing' | 'jump' = 'standing';
   private filtered: HeadPose = { yaw: 0, pitch: 0 };
   private jumpArmed = true;
-  private duckHeld = false;
   private turn: -1 | 0 | 1 = 0;
   private samples: HeadPose[] = [];
 
@@ -36,7 +35,6 @@ export class Steering {
     this.lane = 1;
     this.action = 'standing';
     this.jumpArmed = true;
-    this.duckHeld = false;
     this.turn = 0;
   }
 
@@ -72,8 +70,6 @@ export class Steering {
       this.turn = turn;
     }
     this.action = 'standing';
-    if (pitch > 12 || (pitch > 7 && this.duckHeld)) this.action = 'duck';
-    this.duckHeld = this.action === 'duck';
     if (pitch > -5) this.jumpArmed = true;
     if (pitch < -10 && this.jumpArmed) {
       this.action = 'jump';

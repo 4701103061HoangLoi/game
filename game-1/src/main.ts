@@ -73,7 +73,7 @@ const camera = new MotionCamera(video, position => {
     if (done) {
       cameraState = 'ready';
       element('calibration-label').textContent = 'Đã hiệu chỉnh hướng đầu';
-      setCameraMessage('Đã sẵn sàng! Mỗi lần xoay chuyển một làn. Ngẩng để nhảy, cúi đầu để chui.');
+      setCameraMessage('Đã sẵn sàng! Mỗi lần xoay chuyển một làn. Ngẩng để nhảy.');
       cameraBadge.textContent = 'ĐÃ NHẬN DIỆN';
       uiKey = '';
     } else if (!position) {
@@ -84,7 +84,6 @@ const camera = new MotionCamera(video, position => {
     const lane = steering.update(position);
     game.move(lane);
     if (game.phase === 'running') {
-      game.duck(steering.action === 'duck');
       if (steering.action === 'jump') game.jump();
     }
     document.querySelectorAll('.lane-meter span').forEach((node, index) => node.classList.toggle('selected', index === lane));
@@ -105,7 +104,6 @@ function stopCamera() {
   cameraState = 'off';
   mode = 'keyboard';
   tracking = false;
-  game.duck(false);
   steering.reset();
   element('calibration').hidden = true;
   element('live-label').hidden = true;
@@ -154,7 +152,7 @@ cameraButton.addEventListener('click', async () => {
     cameraBadge.textContent = 'ĐANG ĐO';
     cameraBadge.classList.add('active');
     cameraButton.querySelector('span')!.textContent = 'Tắt camera';
-    element('control-hint').textContent = 'Xoay đầu đổi làn · Ngẩng để nhảy · Cúi đầu để chui';
+    element('control-hint').textContent = 'Xoay đầu đổi làn · Ngẩng để nhảy';
     element('calibration-label').textContent = 'Giữ yên để hiệu chỉnh';
     setCameraMessage('Đưa khuôn mặt vào giữa khung hình, nhìn thẳng và giữ đầu yên khoảng 2 giây.');
     lastTracked = performance.now();
@@ -178,8 +176,7 @@ startButton.addEventListener('click', () => {
     game.resume();
     pauseReason = '';
     if (mode === 'camera') {
-      game.duck(steering.action === 'duck');
-      setCameraMessage('Xoay đầu đổi làn, ngẩng để nhảy, cúi đầu để chui. Giữ mặt trong khung hình.');
+      setCameraMessage('Xoay đầu đổi làn, ngẩng để nhảy. Giữ mặt trong khung hình.');
     }
   } else if (!tutorialSeen) startTutorial();
   else { tutorialCompleted = false; game.start(); }
@@ -208,38 +205,15 @@ function move(direction: number) {
 element('left').addEventListener('click', () => move(-1));
 element('right').addEventListener('click', () => move(1));
 element('jump').addEventListener('click', () => { if (mode === 'keyboard') game.jump(); });
-const duckButton = element<HTMLButtonElement>('duck');
-duckButton.addEventListener('pointerdown', event => {
-  if (mode !== 'keyboard' || duckButton.disabled) return;
-  event.preventDefault();
-  duckButton.setPointerCapture(event.pointerId);
-  game.duck(true);
-});
-for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  duckButton.addEventListener(event, () => { if (mode === 'keyboard') game.duck(false); });
-}
-duckButton.addEventListener('keydown', event => {
-  if ([' ', 'Enter'].includes(event.key)) {
-    event.preventDefault(); event.stopPropagation();
-    if (mode === 'keyboard') game.duck(true);
-  }
-});
-duckButton.addEventListener('keyup', event => {
-  if ([' ', 'Enter'].includes(event.key) && mode === 'keyboard') game.duck(false);
-});
-duckButton.addEventListener('blur', () => { if (mode === 'keyboard') game.duck(false); });
 window.addEventListener('keydown', event => {
   if (event.key === ' ' && event.target instanceof HTMLButtonElement) return;
   if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D'].includes(event.key)) {
     event.preventDefault();
     if (!event.repeat) move(['ArrowLeft', 'a', 'A'].includes(event.key) ? -1 : 1);
   }
-  if (game.phase === 'running' && ['ArrowUp', ' ', 'ArrowDown', 's', 'S'].includes(event.key)) {
+  if (game.phase === 'running' && ['ArrowUp', ' '].includes(event.key)) {
     event.preventDefault();
-    if (mode === 'keyboard') {
-      if (['ArrowDown', 's', 'S'].includes(event.key)) game.duck(true);
-      else if (!event.repeat) game.jump();
-    }
+    if (mode === 'keyboard' && !event.repeat) game.jump();
   }
   if (['Escape', 'p', 'P'].includes(event.key)) {
     event.preventDefault();
@@ -248,19 +222,16 @@ window.addEventListener('keydown', event => {
     else pause('Đường chạy đang chờ bạn');
   }
 });
-window.addEventListener('keyup', event => {
-  if (mode === 'keyboard' && ['ArrowDown', 's', 'S'].includes(event.key)) game.duck(false);
-});
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pause('Bạn vừa rời màn hình'); game.duck(false); }
+  if (document.hidden) pause('Bạn vừa rời màn hình');
 });
-window.addEventListener('blur', () => { pause('Bạn vừa rời màn hình'); game.duck(false); });
+window.addEventListener('blur', () => pause('Bạn vừa rời màn hình'));
 window.addEventListener('pagehide', () => { pause('Bạn vừa rời màn hình'); stopCamera(); });
 
 function updateUi() {
   element('score').textContent = number(game.score);
   element('level').textContent = String(game.level).padStart(2, '0');
-  const key = `${game.phase}-${mode}-${cameraState}-${tracking}-${Math.ceil(game.countdown)}-${pauseReason}-${game.jumping}-${game.ducking}-${tutorial?.step}-${tutorialCompleted}-${tutorialSeen}`;
+  const key = `${game.phase}-${mode}-${cameraState}-${tracking}-${Math.ceil(game.countdown)}-${pauseReason}-${game.jumping}-${tutorial?.step}-${tutorialCompleted}-${tutorialSeen}`;
   if (uiKey === key) return;
   uiKey = key;
   const active = game.phase === 'running' || game.phase === 'countdown';
@@ -278,9 +249,7 @@ function updateUi() {
   element<HTMLButtonElement>('left').disabled = mode !== 'keyboard' || !active;
   element<HTMLButtonElement>('right').disabled = mode !== 'keyboard' || !active;
   element<HTMLButtonElement>('jump').disabled = mode !== 'keyboard' || game.phase !== 'running';
-  duckButton.disabled = mode !== 'keyboard' || game.phase !== 'running';
-  element('action-status').textContent = game.ducking ? 'ĐANG CÚI' : game.jumping ? 'ĐANG NHẢY' : 'ĐỨNG THẲNG';
-  element('duck').setAttribute('aria-pressed', String(game.ducking));
+  element('action-status').textContent = game.jumping ? 'ĐANG NHẢY' : 'ĐỨNG THẲNG';
   overlay.hidden = game.phase === 'running';
   overlay.classList.toggle('countdown', game.phase === 'countdown');
   startButton.hidden = game.phase === 'countdown';
@@ -291,16 +260,16 @@ function updateUi() {
   element('game-status').textContent = game.practice && game.phase === 'running' ? 'TẬP CHƠI' : statuses[game.phase];
   if (game.phase === 'ready') {
     element('overlay-title').textContent = 'Chỉ cần cử động đầu.';
-    element('overlay-copy').textContent = 'Đổi làn. Nhảy lên. Cúi xuống.\nVượt vật cản và đi xa nhất có thể.';
+    element('overlay-copy').textContent = 'Sang trái. Sang phải. Nhảy lên.\nVượt vật cản và đi xa nhất có thể.';
     startButton.textContent = mode === 'camera' ? (cameraBlocked ? 'Đang chuẩn bị camera…' : 'Bắt đầu bằng camera →') : 'Chơi bằng bàn phím →';
     element('overlay-hint').textContent = mode === 'camera' ? 'Hiệu chỉnh xong, nhấn bắt đầu để vào đường chạy' : 'Hoặc bật camera bên cạnh để điều khiển chỉ bằng đầu';
     if (!tutorialSeen) {
       element('overlay-title').textContent = 'Làm quen đường chạy.';
-      element('overlay-copy').textContent = 'Thử đổi làn, nhảy và cúi trước lượt đầu.\nBốn động tác, không vật cản, không tính điểm.';
+      element('overlay-copy').textContent = 'Thử sang trái, sang phải và nhảy trước lượt đầu.\nBa động tác, không vật cản, không tính điểm.';
       element('overlay-hint').textContent = mode === 'camera' ? 'Hiệu chỉnh camera xong, nhấn bắt đầu để tập chơi' : 'Bạn sẽ được hướng dẫn từng động tác. Có thể bỏ qua.';
     } else if (tutorialCompleted) {
       element('overlay-title').textContent = 'Bạn sẵn sàng rồi!';
-      element('overlay-copy').textContent = 'Khối cam: đổi làn. Rào vàng: nhảy.\nThanh hồng: cúi. Bắt đầu lượt tính điểm nhé.';
+      element('overlay-copy').textContent = 'Khối cam: đổi làn. Rào vàng: nhảy.\nBắt đầu lượt tính điểm nhé.';
       startButton.textContent = 'Vào đường chạy →';
       element('overlay-hint').textContent = 'Có thể mở lại bài tập bằng nút Tập chơi lại';
     }
@@ -322,7 +291,7 @@ function updateUi() {
     element('overlay-title').textContent = 'Thử lại. Đi xa hơn.';
     element('overlay-copy').textContent = `${game.score} điểm · ${game.elapsed.toFixed(1)} giây sống sót\n${game.score > 0 && game.score === best ? 'Kỷ lục của bạn. Sẵn sàng phá tiếp?' : 'Mỗi lần né là một bước tiến.'}`;
     startButton.textContent = 'Chạy thêm lượt nữa →';
-    element('overlay-hint').textContent = 'Khối cam: đổi làn · Rào vàng: nhảy · Thanh hồng: cúi';
+    element('overlay-hint').textContent = 'Khối cam: đổi làn · Rào vàng: nhảy';
   }
 }
 
@@ -339,7 +308,7 @@ function animate(now: number) {
   }
   game.update(dt);
   if (tutorial && game.phase === 'running') {
-    tutorial.update(game, dt);
+    tutorial.update(game);
     if (!tutorial.current) finishTutorial();
   }
   renderer.draw(game, now, dt);

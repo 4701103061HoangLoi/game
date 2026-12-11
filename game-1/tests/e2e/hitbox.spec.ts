@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('vượt rào sát mép và cúi dưới thanh cao khớp với hình vẽ', async ({ page }) => {
+test('vượt rào sát mép và va khối cao khớp với hình vẽ', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 700 });
   await page.goto('/');
   const jump = await page.evaluate(async () => {
@@ -26,12 +26,13 @@ test('vượt rào sát mép và cúi dưới thanh cao khớp với hình vẽ'
   expect(jump.height).toBeGreaterThan(0.3);
   expect(jump.height).toBeLessThan(0.35);
   await page.locator('#hitbox-canvas').screenshot({ path: 'test-results/hitbox-clear-hurdle.png' });
-  const duck = await page.evaluate(async () => {
+  const block = await page.evaluate(async () => {
     const { DodgeGame } = await import('/src/games/dodge.ts');
     const { TrackRenderer } = await import('/src/games/renderer.ts');
     const game = new DodgeGame(() => 0);
-    game.phase = 'running'; game.duck(true);
-    game.obstacles = [{ lane: 1, distance: 0.9599, kind: 'gate' }];
+    game.phase = 'running'; game.jump();
+    game.update(0.25); game.update(0.15);
+    game.obstacles = [{ lane: 1, distance: 0.9599, kind: 'block' }];
     game.update(0.001);
     const renderer = new TrackRenderer(document.querySelector<HTMLCanvasElement>('#hitbox-canvas')!);
     await new Promise(requestAnimationFrame);
@@ -39,6 +40,6 @@ test('vượt rào sát mép và cúi dưới thanh cao khớp với hình vẽ'
     renderer.draw(game, 0, 1 / 60);
     return game.phase;
   });
-  expect(duck).toBe('running');
-  await page.locator('#hitbox-canvas').screenshot({ path: 'test-results/hitbox-clear-gate.png' });
+  expect(block).toBe('over');
+  await page.locator('#hitbox-canvas').screenshot({ path: 'test-results/hitbox-block.png' });
 });

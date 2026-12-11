@@ -16,22 +16,22 @@
         <span class="game-tag">GAME 1 <span>/</span> MOTION ARCADE</span>
       </header>
       <main>
-        <div class="intro"><div><h1>Xoay đầu.<br /><span>Vượt giới hạn.</span></h1><p>Xoay, ngẩng và cúi đầu để làm chủ đường chạy.</p></div><div class="record"><span>KỶ LỤC CỦA BẠN</span><strong id="best">0000</strong><span>Lưu trên thiết bị này</span></div></div>
+        <div class="intro"><div><h1>Xoay đầu.<br /><span>Vượt giới hạn.</span></h1><p>Xoay trái, xoay phải và ngẩng đầu để làm chủ đường chạy.</p></div><div class="record"><span>KỶ LỤC CỦA BẠN</span><strong id="best">0000</strong><span>Lưu trên thiết bị này</span></div></div>
         <div class="game-layout">
           <section class="arena" aria-label="Đường chạy ba làn">
             <div class="hud"><div><span>ĐIỂM</span><strong id="score">0000</strong></div><div class="hud-center"><span class="status-dot"></span><span id="game-status" role="status">CHỜ XUẤT PHÁT</span></div><div class="hud-level"><span>CẤP ĐỘ</span><strong id="level">01</strong></div></div>
             <div class="viewport">
-              <canvas id="game-canvas" role="img" aria-label="Đường chạy phối cảnh ba làn với nhân vật và chướng ngại vật. Dùng mũi tên trái phải hoặc A D để đổi làn. Mũi tên lên hoặc Space để nhảy; giữ mũi tên xuống hoặc S để cúi."></canvas>
+              <canvas id="game-canvas" role="img" aria-label="Đường chạy phối cảnh ba làn với nhân vật và chướng ngại vật. Dùng mũi tên trái phải hoặc A D để đổi làn. Mũi tên lên hoặc Space để nhảy."></canvas>
               <section id="tutorial" class="tutorial-banner" aria-labelledby="tutorial-title" hidden>
-                <div class="tutorial-heading"><span id="tutorial-progress">TẬP CHƠI · 1 / 4</span><button id="tutorial-skip" class="text-button">Bỏ qua hướng dẫn</button></div>
+                <div class="tutorial-heading"><span id="tutorial-progress">TẬP CHƠI · 1 / 3</span><button id="tutorial-skip" class="text-button">Bỏ qua hướng dẫn</button></div>
                 <div role="status" aria-live="polite" aria-atomic="true"><h2 id="tutorial-title"></h2><p id="tutorial-copy"></p></div>
-                <progress id="tutorial-meter" max="4" value="0" aria-label="Tiến độ bài tập làm quen"></progress>
+                <progress id="tutorial-meter" max="3" value="0" aria-label="Tiến độ bài tập làm quen"></progress>
                 <span class="tutorial-note">Không có vật cản · Không tính điểm</span>
               </section>
               <div id="overlay" class="overlay"><div class="overlay-content">
                 <div id="overlay-mark" class="overlay-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="m27 5-15 22h11l-2 16 15-24H25l2-14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
                 <h2 id="overlay-title">Chỉ cần cử động đầu.</h2>
-                <p id="overlay-copy">Đổi làn. Nhảy lên. Cúi xuống.<br />Vượt vật cản và đi xa nhất có thể.</p>
+                <p id="overlay-copy">Sang trái. Sang phải. Nhảy lên.<br />Vượt vật cản và đi xa nhất có thể.</p>
                 <button id="start" class="button primary">Chơi bằng bàn phím <span aria-hidden="true">→</span></button>
                 <button id="exit-run" class="text-button" hidden>Về màn hình bắt đầu</button>
                 <span id="overlay-hint" class="overlay-hint">Hoặc bật camera bên cạnh để điều khiển chỉ bằng đầu</span>
@@ -39,10 +39,9 @@
               <span class="track-caption">NEON DISTRICT <span>//</span> ENDLESS RUN</span>
             </div>
             <div class="arena-controls"><button id="left" class="direction-button" aria-label="Đổi sang làn trái">←</button><span id="control-hint"><kbd>←</kbd> <kbd>→</kbd> hoặc <kbd>A</kbd> <kbd>D</kbd> đổi làn</span><button id="pause" class="text-button" disabled>Tạm dừng <kbd>Esc</kbd></button><button id="right" class="direction-button" aria-label="Đổi sang làn phải">→</button></div>
-            <div class="action-controls" aria-label="Điều khiển nhảy và cúi">
+            <div class="action-controls" aria-label="Điều khiển nhảy">
               <button id="jump" class="action-button" disabled>Nhảy <kbd>↑ / Space</kbd></button>
               <span id="action-status" role="status">ĐỨNG THẲNG</span>
-              <button id="duck" class="action-button" aria-pressed="false" disabled>Giữ để cúi <kbd>↓ / S</kbd></button>
             </div>
           </section>
           <aside class="sidebar" aria-label="Camera và hướng dẫn">
@@ -53,7 +52,7 @@
               <div id="calibration" hidden><div class="calibration-line"><span id="calibration-label">Giữ yên để hiệu chỉnh</span><button id="recalibrate" class="text-button">Đo lại</button></div><progress id="calibration-progress" max="1" value="0" aria-label="Tiến độ hiệu chỉnh hướng đầu"></progress><div class="lane-meter" aria-label="Làn camera đang nhận diện"><span>TRÁI</span><span class="selected">GIỮA</span><span>PHẢI</span></div></div>
               <p class="privacy"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 1 5 2v4c0 4-5 7-5 7S3 11 3 7V3l5-2Z" stroke="currentColor" stroke-width="1.2"/><path d="m5.5 7.5 1.7 1.7 3.3-3.4" stroke="currentColor" stroke-width="1.2"/></svg>AI chạy trên thiết bị. Không lưu hình ảnh.</p>
             </section>
-            <section class="how-to"><h2>Luật chơi rất đơn giản.</h2><button id="tutorial-open" class="text-button">Tập chơi lại</button><ol><li><span class="step-symbol" aria-hidden="true">↔</span><div><h3>Xoay đầu để đổi làn</h3><p>Mỗi lần xoay trái/phải chuyển một làn. Đưa đầu về vị trí nghỉ vẫn giữ nguyên làn. Có thể ngồi chơi.</p></div></li><li><span class="step-symbol obstacle-symbol" aria-hidden="true"></span><div><h3>Đọc vật cản, chọn cách né</h3><p>Khối cam: đổi làn. Rào vàng: nhảy qua. Thanh hồng: cúi chui dưới. Đổi làn luôn có thể tránh cả ba.</p></div></li><li><span class="step-symbol" aria-hidden="true">P</span><div><h3>Nhảy lên, cúi xuống</h3><p>Camera: ngẩng đầu để nhảy, cúi đầu để chui. Phím: ↑ / Space để nhảy, giữ ↓ / S để cúi. Esc để nghỉ.</p></div></li></ol></section>
+            <section class="how-to"><h2>Luật chơi rất đơn giản.</h2><button id="tutorial-open" class="text-button">Tập chơi lại</button><ol><li><span class="step-symbol" aria-hidden="true">↔</span><div><h3>Xoay đầu để đổi làn</h3><p>Mỗi lần xoay trái/phải chuyển một làn. Đưa đầu về vị trí nghỉ vẫn giữ nguyên làn. Có thể ngồi chơi.</p></div></li><li><span class="step-symbol obstacle-symbol" aria-hidden="true"></span><div><h3>Đọc vật cản, chọn cách né</h3><p>Khối cam: đổi làn. Rào vàng: nhảy qua. Đổi làn có thể tránh cả hai loại vật cản.</p></div></li><li><span class="step-symbol" aria-hidden="true">P</span><div><h3>Nhảy lên để vượt rào</h3><p>Camera: ngẩng đầu để nhảy. Phím: ↑ / Space để nhảy. Esc để nghỉ.</p></div></li></ol></section>
           </aside>
         </div>
         <footer><span><span class="small-dot"></span> Cử động đầu nhẹ nhàng. Giữ mặt trong khung hình.</span><span>MADE TO MOVE <span class="footer-cross" aria-hidden="true">+</span></span></footer>

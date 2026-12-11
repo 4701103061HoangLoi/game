@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('neon-dodge-tutorial-seen', '1'));
 });
 
-test('chỉ góc đầu điều khiển đổi làn, nhảy/cúi và mất mặt tự tạm dừng', async ({ page }) => {
+test('chỉ góc đầu điều khiển đổi làn, nhảy và mất mặt tự tạm dừng', async ({ page }) => {
   await installHeadCamera(page);
   await page.goto('/');
   await page.locator('#camera-toggle').click();
@@ -41,12 +41,12 @@ test('chỉ góc đầu điều khiển đổi làn, nhảy/cúi và mất mặt
   await page.waitForTimeout(250);
   await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
   await page.evaluate(() => { (window as unknown as { headPitch: number }).headPitch = 20; });
-  await expect(page.locator('#action-status')).toHaveText('ĐANG CÚI');
+  await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
   await page.locator('#pause').click();
   await page.waitForTimeout(150);
-  await expect(page.locator('#action-status')).toHaveText('ĐANG CÚI');
+  await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
   await page.locator('#start').click();
-  await expect(page.locator('#action-status')).toHaveText('ĐANG CÚI');
+  await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
   await page.evaluate(() => { (window as unknown as { headPitch: number }).headPitch = 0; });
   await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
   await page.evaluate(() => { (window as unknown as { headPitch: number | null; headYaw: number }).headPitch = null; });

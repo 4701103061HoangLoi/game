@@ -2,7 +2,7 @@
 
 Hai game độc lập, giao diện tiếng Việt, AI chạy trên thiết bị:
 
-- [`game-1/`](game-1/): **Neon Dodge** — xoay đầu đổi làn, ngẩng đầu nhảy, cúi đầu né chướng ngại vật.
+- [`game-1/`](game-1/): **Neon Dodge** — xoay đầu sang trái/phải để đổi làn, ngẩng đầu để nhảy.
 - [`game-2/`](game-2/): **Gesture Quest** — thử thách 12 động tác tay và mặt trong 60 giây.
 
 ## Chạy cục bộ
@@ -19,9 +19,9 @@ Mở **http://localhost:5173** cho game 1, **http://localhost:5174** cho game 2.
 
 ## Game 1 — Neon Dodge
 
-Lần đầu có bài tập tương tác bốn động tác, có thể bỏ qua và mở lại bằng **Tập chơi lại**. Camera hiệu chỉnh đầu nhìn thẳng khoảng hai giây. Mỗi lần xoay mặt trái/phải chuyển một làn; nhìn về trước giữ nguyên làn. Muốn chuyển tiếp cùng hướng, nhìn về trước rồi xoay lại. Ngẩng nhẹ để nhảy, giữ cúi đầu để chui.
+Lần đầu có bài tập tương tác ba động tác: sang trái, sang phải, nhảy lên, có thể bỏ qua và mở lại bằng **Tập chơi lại**. Camera hiệu chỉnh đầu nhìn thẳng khoảng hai giây. Mỗi lần xoay mặt trái/phải chuyển một làn; nhìn về trước giữ nguyên làn. Muốn chuyển tiếp cùng hướng, nhìn về trước rồi xoay lại. Ngẩng nhẹ để nhảy.
 
-Khối cam: đổi làn. Rào vàng: nhảy qua. Thanh hồng trên cao: cúi chui dưới. Sống sót tăng điểm; va chạm kết thúc lượt. Bàn phím **← → / A D**, **↑ / Space** để nhảy, giữ **↓ / S** để cúi; có nút chạm. **Esc / P** tạm dừng hoặc tiếp tục.
+Khối cam: đổi làn. Rào vàng: nhảy qua. Sống sót tăng điểm; va chạm kết thúc lượt. Bàn phím **← → / A D**, **↑ / Space** để nhảy; có nút chạm. **Esc / P** tạm dừng hoặc tiếp tục.
 
 ## Game 2 — Gesture Quest
 

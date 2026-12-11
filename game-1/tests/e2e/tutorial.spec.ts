@@ -11,17 +11,13 @@ test('lần đầu tập đủ động tác, ghi nhớ, và có thể tập lạ
   await expect(page.locator('#tutorial-title')).toHaveText('Thử chuyển sang làn trái');
   await page.screenshot({ path: 'test-results/tutorial-desktop.png', fullPage: true });
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tutorial-progress')).toHaveText('TẬP CHƠI · 1 / 4');
+  await expect(page.locator('#tutorial-progress')).toHaveText('TẬP CHƠI · 1 / 3');
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#tutorial-title')).toHaveText('Giờ chuyển sang làn phải');
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   await expect(page.locator('#tutorial-title')).toHaveText('Thử nhảy lên');
   await page.keyboard.press('Space');
-  await expect(page.locator('#tutorial-title')).toHaveText('Giữ tư thế cúi một chút');
-  await expect(page.locator('#action-status')).toHaveText('ĐỨNG THẲNG');
-  await page.keyboard.down('s');
   await expect(page.locator('#overlay-title')).toHaveText('Bạn sẵn sàng rồi!');
-  await page.keyboard.up('s');
   await expect(page.locator('#score')).toHaveText('0000');
   await expect(page.locator('#best')).toHaveText('0000');
   expect(await page.evaluate(() => localStorage.getItem('neon-dodge-tutorial-seen'))).toBe('1');
@@ -85,8 +81,6 @@ test('camera: tập cử chỉ đầu, mất mặt tạm dừng và tiếp tục
     const state = window as unknown as { headYaw: number; headPitch: number };
     state.headYaw = 0; state.headPitch = -20;
   });
-  await expect(page.locator('#tutorial-title')).toHaveText('Giữ tư thế cúi một chút');
-  await page.evaluate(() => { (window as unknown as { headPitch: number }).headPitch = 20; });
   await expect(page.locator('#overlay-title')).toHaveText('Bạn sẵn sàng rồi!');
   await expect(page.locator('#score')).toHaveText('0000');
   await page.locator('#camera-toggle').click();
